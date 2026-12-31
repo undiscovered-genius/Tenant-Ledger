@@ -1,0 +1,10 @@
+- Chosen: partial bulk import, idempotency, append-only reversals, tenant isolation, roles, audit, as-of balances, monthly summaries.
+- Money is integer minor units, amounts arrive as strings, currencies are never converted or added together.
+- `external_id` is unique per firm; matching details under a new id are flagged, not blocked, as they can be legitimate.
+- A reversal keeps the original effective date; `known_at` on balance reproduces what an earlier report showed.
+- Overdrafts are allowed: the ledger records what happened. "Future date" is judged in UTC, so firms east of UTC may see early rejections.
+- Transfers are independent one-sided legs; paired client-to-client transfers are not atomic.
+- Skipped: CSV upload, rate and body-size limits, key expiry/revocation, large-amount flags, read auditing, PostgreSQL, migrations.
+- Risks: a leaked API key grants its full role until deleted; a batch interrupted midway is partly saved (resending is safe).
+- At 100x: SQLite's single writer and per-row commits bottleneck first; move to PostgreSQL with row-level security and queued imports.
+- Then: summaries and balances scan client history, so add monthly rollup tables.
