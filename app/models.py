@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Any, Literal
@@ -18,6 +19,13 @@ class TransactionIn(BaseModel):
     amount: str = Field(pattern=r"^[0-9]{1,12}(\.[0-9]{1,2})?$")
     currency: Literal["USD", "EUR", "GBP", "INR", "JPY"]
     effective_date: date
+
+    @field_validator("effective_date", mode="before")
+    @classmethod
+    def iso_date_only(cls, value: Any) -> Any:
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+            raise ValueError("date must be a YYYY-MM-DD string")
+        return value
 
     @field_validator("effective_date")
     @classmethod

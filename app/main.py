@@ -23,6 +23,7 @@ writer = allow("writer")
 reader = allow("writer", "reader")
 anyone = allow("writer", "reader", "support")
 ClientRef = Path(pattern=CLIENT_REF)
+MAX_ID = 2**63 - 1
 
 
 @app.exception_handler(ledger.NotFound)
@@ -43,8 +44,8 @@ def import_batch(body: BatchIn, user: User = Depends(writer), conn=Depends(get_c
 
 @app.post("/transactions/{transaction_id}/reverse", status_code=201)
 def reverse_transaction(
-    transaction_id: int,
     body: ReversalIn,
+    transaction_id: int = Path(ge=1, le=MAX_ID),
     user: User = Depends(writer),
     conn=Depends(get_conn),
 ):
@@ -76,7 +77,7 @@ def get_summary(
 @app.get("/clients/{client_ref}/transactions")
 def get_history(
     client_ref: str = ClientRef,
-    after_id: int = 0,
+    after_id: int = Query(0, ge=0, le=MAX_ID),
     limit: int = Query(100, ge=1, le=1000),
     user: User = Depends(reader),
     conn=Depends(get_conn),
@@ -86,7 +87,7 @@ def get_history(
 
 @app.get("/audit")
 def get_audit(
-    after_id: int = 0,
+    after_id: int = Query(0, ge=0, le=MAX_ID),
     limit: int = Query(100, ge=1, le=1000),
     user: User = Depends(reader),
     conn=Depends(get_conn),
